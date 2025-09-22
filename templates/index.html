@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Crop Recommendation</title>
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="login">
+      <h1> Suitable Crops for the Land Prediction</h1>
+      <!-- Main Input For Receiving Query to our ML Model -->
+      <form id="prediction-form" method="POST" action="/predict">
+          <label for="language"><b>Select Language:</b></label>
+  <select id="language" class="form-control mb-3">
+    <option value="en-IN">English</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="kn-IN">Kannada</option>
+  </select>
+        <input type="text" id="temperature" name="temperature" placeholder="Temperature" required="required" />
+        <button type="button" onclick="startRecognition('temperature')">🎤</button>
+        <input type="text" id="nitrogen" name="nitrogen" placeholder="nitrogen" required="required" />
+        <button type="button" onclick="startRecognition('nitrogen')">🎤</button>
+        <input type="text" id="phosphorus" name="phosphorus" placeholder="phosphorus" required="required" />
+        <button type="button" onclick="startRecognition('phosphorus')">🎤</button>
+        <input type="text" id="potassium" name="potassium" placeholder="potassium" required="required" />
+        <button type="button" onclick="startRecognition('potassium')">🎤</button>
+        <input type="text" id="humidity" name="humidity" placeholder="Humidity" required="required" />
+        <button type="button" onclick="startRecognition('humidity')">🎤</button>
+        <input type="text" id="ph" name="ph" placeholder="PH scale" required="required" />
+        <button type="button" onclick="startRecognition('ph')">🎤</button>
+        <input type="text" id="rainfall" name="rainfall" placeholder="Rainfall" required="required" />
+        <button type="button" onclick="startRecognition('rainfall')">🎤</button>
+        <button type="submit" class="btn btn-primary btn-block btn-large">Predict</button>
+
+      </form>
+      <br>
+<div class="predict-text" id="prediction-text">
+  <h2>{{ prediction_text }}</h2>
+  <button type="button" onclick="speakResult()">🔊 Listen</button>
+</div>
+
+    </div>
+  </div>
+<script>
+  function startRecognition(inputId) {
+    var recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    var selectedLang = document.getElementById("language").value;
+    recognition.lang = selectedLang;  // set chosen language
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = function(event) {
+      document.getElementById(inputId).value = event.results[0][0].transcript;
+    };
+
+    recognition.start();
+  }
+      function speakResult() {
+    var predictionText = document.getElementById("prediction-text").innerText;
+    var selectedLang = document.getElementById("language").value;
+
+    var speech = new SpeechSynthesisUtterance(predictionText);
+
+    // Get available voices
+    var voices = window.speechSynthesis.getVoices();
+
+    // Try to find a matching voice
+    var matchedVoice = voices.find(voice => voice.lang === selectedLang);
+
+    if (matchedVoice) {
+      speech.voice = matchedVoice;
+    } else {
+      // fallback if voice not available
+      speech.lang = selectedLang;
+      alert("Voice not found for " + selectedLang + ". Using default English voice.");
+    }
+
+    window.speechSynthesis.speak(speech);
+  }
+
+  // Load voices properly
+  window.speechSynthesis.onvoiceschanged = function() {
+    window.speechSynthesis.getVoices();
+  };
+</script>
+
+
+</body>
+</html>
